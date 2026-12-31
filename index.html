@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+ <div class="max-w-6xl mx-auto px-5 py-24 md:py-32">
+  <p class="uppercase tracking-[.3em] text-amber-200 text-sm font-bold">Celebrate without limits</p>
+  <h1 class="text-4xl md:text-6xl font-black text-white max-w-3xl mt-4 leading-tight">We plan the moments<br>you remember forever.</h1>
+  <p class="text-slate-200 max-w-xl mt-5">Weddings, birthdays, engagements, corporate functions and more — all your event needs in one place.</p>
+  <a href="#contact" class="inline-block mt-8 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-7 py-3 rounded-full">Plan Your Event</a>
+ </div>
+</section>
+<section id="events" class="max-w-6xl mx-auto px-5 py-16">
+ <div class="text-center mb-10"><p class="eyebrow">What we organize</p><h2 class="section-title">Our Event Categories</h2></div>
+ <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+ {% for event in events %}<article class="panel p-6"><div class="text-4xl">{{ event.icon }}</div><h3 class="font-bold text-xl mt-4">{{ event.name }}</h3><p class="text-slate-600 mt-2">{{ event.desc }}</p></article>{% endfor %}
+ </div>
+</section>
+<section id="services" class="bg-white py-16"><div class="max-w-6xl mx-auto px-5">
+ <div class="text-center mb-10"><p class="eyebrow">Everything in one place</p><h2 class="section-title">Additional Services</h2></div>
+ <div class="flex flex-wrap justify-center gap-3">{% for service in services %}<span class="service-chip">{{ service }}</span>{% endfor %}</div>
+</div></section>
+<section id="planner" class="max-w-6xl mx-auto px-5 py-16">
+ <div class="text-center mb-8"><p class="eyebrow">Smart planning assistant</p><h2 class="section-title">AI Event Planner</h2><p class="text-slate-600 mt-2">Get a starter plan based on your event, guest count and budget.</p></div>
+ <div class="panel max-w-3xl mx-auto p-6 md:p-8">
+  <div class="grid md:grid-cols-3 gap-4">
+   <label class="field-label">Event type<select id="plan-event" class="field">{% for event in events if event.name != "Catering" %}<option>{{ event.name }}</option>{% endfor %}</select></label>
+   <label class="field-label">Guests<input id="plan-guests" class="field" type="number" min="1" value="100"></label>
+   <label class="field-label">Budget (₹)<input id="plan-budget" class="field" type="number" min="0" placeholder="e.g. 100000"></label>
+  </div>
+  <button onclick="makePlan()" class="primary-btn mt-5">Generate Event Plan</button><div id="plan-result" class="result-box hidden mt-5"></div>
+  <p class="text-xs text-slate-500 mt-3">This is a rule-based planning assistant, not a connection to a third-party AI service.</p>
+ </div>
+</section>
+<section class="bg-amber-50 py-16"><div class="max-w-6xl mx-auto px-5 grid md:grid-cols-2 gap-8 items-start">
+ <div><p class="eyebrow">Visualize your idea</p><h2 class="section-title">Live Event Preview</h2><p class="text-slate-600 mt-3">Choose a theme and see a simple instant preview of your stage concept.</p>
+  <label class="field-label block mt-5">Decoration theme<select id="preview-theme" class="field"><option value="floral">Floral Elegance</option><option value="royal">Royal Gold</option><option value="birthday">Birthday Celebration</option></select></label>
+  <label class="field-label block mt-4">Event name<input id="preview-name" class="field" value="Our Special Day" oninput="updatePreview()"></label>
+ </div>
+ <div id="stage-preview" class="stage-preview floral"><div class="stage-lights">✦ ✧ ✦ ✧ ✦</div><div class="stage-arch"><div class="stage-copy"><span>WELCOME TO</span><strong id="stage-name">Our Special Day</strong><small> A BEAUTIFUL CELEBRATION </small></div></div><div class="stage-floor">✿ &nbsp; ✿ &nbsp; ✿ &nbsp; ✿</div></div>
+</div></section>
+<section id="catering" class="max-w-6xl mx-auto px-5 py-16">
+ <div class="text-center mb-8"><p class="eyebrow">Food planning</p><h2 class="section-title">Smart Catering Calculator</h2></div>
+ <div class="panel max-w-3xl mx-auto p-6">
+  <div class="grid sm:grid-cols-2 gap-4"><label class="field-label">Number of guests<input id="food-guests" class="field" type="number" min="1" value="100"></label>
+  <label class="field-label">Menu type<select id="food-type" class="field"><option value="veg">Vegetarian</option><option value="nonveg">Non-vegetarian</option></select></label></div>
+  <button onclick="calculateFood()" class="primary-btn mt-5">Calculate Food Quantity</button><div id="food-result" class="result-box hidden mt-5"></div>
+  <div class="mt-6 grid sm:grid-cols-2 gap-5 text-sm"><div class="bg-green-50 rounded-xl p-4"><h3 class="font-bold text-green-800">Vegetarian menu</h3><p class="mt-2">Rice, dal, vegetable curry, roti and dessert.</p></div><div class="bg-orange-50 rounded-xl p-4"><h3 class="font-bold text-orange-800">Non-vegetarian menu</h3><p class="mt-2">Rice, chicken, curry, roti and dessert.</p></div></div>
+ </div>
+</section>
+<section class="bg-white py-16"><div class="max-w-6xl mx-auto px-5">
+ <div class="text-center mb-8"><p class="eyebrow">Share your celebration</p><h2 class="section-title">Digital Invitation Creator</h2></div>
+ <div class="max-w-2xl mx-auto panel p-6"><div class="grid sm:grid-cols-2 gap-4">
+ <label class="field-label">Host name<input id="invite-host" class="field" placeholder="Your name"></label><label class="field-label">Event<input id="invite-event" class="field" placeholder="Wedding / Birthday"></label>
+ <label class="field-label">Date<input id="invite-date" type="date" class="field"></label><label class="field-label">Venue<input id="invite-venue" class="field" placeholder="Venue address"></label>
+ </div><button onclick="createInvite()" class="primary-btn mt-5">Create Invitation</button><div id="invite-card" class="invite-card hidden mt-6"></div><button id="print-invite" onclick="window.print()" class="secondary-btn hidden mt-3">Print / Save as PDF</button></div>
+</div></section>
+<section id="contact" class="max-w-6xl mx-auto px-5 py-16">
+ <div class="text-center mb-8"><p class="eyebrow">Let's make it happen</p><h2 class="section-title">Event Enquiry</h2></div>
+ {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="max-w-3xl mx-auto mb-4 p-3 rounded-lg {{ 'bg-green-100 text-green-800' if category == 'success' else 'bg-red-100 text-red-800' }}">{{ message }}</div>{% endfor %}{% endwith %}
+ <form action="{{ url_for('enquiry') }}" method="post" class="panel max-w-3xl mx-auto p-6">
+  <div class="grid sm:grid-cols-2 gap-4">
+   <label class="field-label">Full name *<input name="name" required class="field"></label><label class="field-label">Phone number *<input name="phone" required pattern="[0-9+ -]{8,15}" class="field"></label>
+   <label class="field-label">Email<input name="email" type="email" class="field"></label><label class="field-label">Event type *<select name="event_type" required class="field">{% for event in events %}<option>{{ event.name }}</option>{% endfor %}</select></label>
+   <label class="field-label">Event date<input name="event_date" type="date" class="field"></label><label class="field-label">Expected guests<input name="guests" type="number" min="0" class="field"></label>
+   <label class="field-label">Approximate budget (₹)<input name="budget" type="number" min="0" step="1" class="field"></label>
+  </div>
+  <fieldset class="mt-5"><legend class="field-label mb-2">Services required</legend><div class="grid grid-cols-2 sm:grid-cols-3 gap-2">{% for service in services %}<label class="text-sm"><input type="checkbox" name="services" value="{{ service }}"> {{ service }}</label>{% endfor %}</div></fieldset>
+  <label class="field-label block mt-5">Additional details<textarea name="message" rows="4" class="field" placeholder="Tell us about your event..."></textarea></label>
+  <button class="primary-btn mt-5" type="submit">Submit Enquiry</button>
+ </form>
+</section>
+{% endblock %}
